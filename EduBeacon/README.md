@@ -1,203 +1,38 @@
-# EduBeacon - AI-Powered Student Dropout Prevention System
+# EduBeacon developer guide
 
-EduBeacon is a comprehensive MERN stack application designed to prevent student dropout through AI-powered counseling, personalized support, and data-driven insights.
+[Overview and risk rules](../README.md) · [Setup script](setup.js) · [Server entry point](server/server.js) · [Client entry point](client/src/index.js)
 
-## Features
+## Local development
 
-- **AI-Powered Counseling**: 24/7 chatbot support using Gemini API
-- **Role-Based Dashboards**: Separate interfaces for Admins, Mentors, and Students
-- **User Management**: Admin can create and manage users with unique invitation codes
-- **Analytics Dashboard**: Real-time insights and student performance tracking
-- **Timetable Management**: Schedule and event planning for all user types
-- **Modern UI**: High-performance, deep-space themed glassmorphism design with Tailwind CSS
+Run commands from this directory, which contains `setup.js` and `package.json`. From a fresh clone, follow the [quick start](../README.md#quick-start).
 
-## Tech Stack
+| Command | Purpose |
+| --- | --- |
+| `npm run setup` | Create missing server configuration and install application, client and server dependencies |
+| `npm run dev` | Start client and API together |
+| `npm run server` | Run the Express server alone |
+| `npm run client` | Run the React client alone |
 
-- **Frontend**: React 18, Tailwind CSS, React Router
-- **Backend**: Node.js, Express.js, MongoDB, Mongoose
-- **Authentication**: JWT (JSON Web Tokens)
-- **AI Integration**: Google Gemini API
-- **Charts**: Recharts for data visualization
+If the API fails to start, check `MONGODB_URI` and `JWT_SECRET` in `server/.env` and verify database connectivity. A missing Gemini key affects live chat. If login fails, check the browser request origin and the server’s allowed origins.
 
-## Quick Start
+## API paths
 
-### Prerequisites
+| Feature | Examples | Implementation |
+| --- | --- | --- |
+| Authentication | `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout` | [Auth](server/routes/auth.js) |
+| Administration | `POST /api/admin/users`, `POST /api/admin/assign-mentor` | [Admin](server/routes/admin.js) |
+| Mentor review | `GET /api/mentor/students`, `GET /api/mentor/analytics` | [Mentor](server/routes/mentor.js) |
+| Student support | `GET /api/student/timetable`, `POST /api/student/chatbot` | [Student](server/routes/student.js) |
 
-- Node.js (v14 or higher)
-- MongoDB Atlas account (or local MongoDB)
-- Google Gemini API key
-
-### Installation
-
-1. **Clone and Install Dependencies**
-   ```bash
-   cd EduBeacon
-   npm run install-all
-   ```
-
-2. **Environment Setup**
-   ```bash
-   cd server
-   cp .env.example .env
-   ```
-   On Windows: `copy .env.example .env`
-
-   Edit `.env` with your credentials:
-   ```
-   NODE_ENV=development
-   PORT=5000
-   MONGODB_URI=your-mongodb-connection-string
-   JWT_SECRET=your-super-secret-jwt-key
-   GEMINI_API_KEY=your-gemini-api-key
-   ```
-
-3. **Start the Application**
-   ```bash
-   npm run dev
-   ```
-
-   This will start both the backend server (port 5000) and frontend client (port 3000).
-
-### Access the Application
-
-- **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:5000
-
-## Usage
-
-### 1. Create Organization (Admin)
-- Visit the homepage and click "Get Started"
-- Fill in the admin registration form
-- Create your organization
-- You'll be redirected to the admin dashboard
-
-### 2. Add Users (Admin)
-- In the admin dashboard, click "Add User"
-- Create mentors and students
-- Each user gets a unique 6-digit invitation code
-- Share these codes with users for registration
-
-### 3. User Login
-- Users can login with their email and password
-- They'll be redirected to their role-specific dashboard
-
-### 4. AI Counseling (Students)
-- Students can chat with the AI counselor
-- The AI provides support and guidance
-- Powered by Google Gemini API
-
-## API Endpoints
-
-### Authentication
-- `POST /api/auth/admin-register` - Register admin and create organization
-- `POST /api/auth/login` - User login
-- `GET /api/auth/me` - Get current user
-
-### Admin Routes
-- `GET /api/admin/users` - Get all users in organization
-- `POST /api/admin/users` - Create new user
-- `GET /api/admin/departments` - Get all departments
-- `POST /api/admin/departments` - Create department
-
-### Student Routes
-- `POST /api/student/chatbot` - Chat with AI counselor
-- `GET /api/student/timetable` - Get student timetable
-- `POST /api/student/timetable` - Update timetable
-
-### Mentor Routes
-- `GET /api/mentor/students` - Get all students
-- `GET /api/mentor/analytics` - Get analytics data
-- `GET /api/mentor/timetable` - Get mentor timetable
-- `POST /api/mentor/timetable` - Update timetable
-
-## Project Structure
-
-```
-EduBeacon/
-├── client/                 # React frontend
-│   ├── public/
-│   ├── src/
-│   │   ├── components/     # React components
-│   │   │   ├── dashboards/ # Role-specific dashboards
-│   │   │   └── ...
-│   │   ├── context/        # React context
-│   │   └── ...
-│   └── package.json
-├── server/                 # Express backend
-│   ├── models/            # MongoDB models
-│   ├── routes/            # API routes
-│   ├── middleware/        # Auth middleware
-│   ├── config/            # Database config
-│   └── server.js
-└── package.json           # Root package.json
-```
-
-## Environment Variables
-
-Copy `server/.env.example` to `server/.env` and fill in values. Never commit `.env`.
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `MONGODB_URI` | Yes | MongoDB connection string |
-| `JWT_SECRET` | Yes | Secret for signing JWTs |
-| `GEMINI_API_KEY` | Yes (for AI chat) | Google Gemini API key |
-| `GEMINI_MODEL` | No | Model to use for AI chat (default: `gemini-2.5-flash`) |
-| `PORT` | No | Default `5000` |
-
-**Frontend (production):** set `REACT_APP_API_BASE` on Vercel to your deployed API URL. See `client/.env.example`.
+Role-specific routes use [authentication middleware](server/middleware/auth.js). Verify the session and assigned role when testing access.
 
 ## Deployment
 
-| Component | Host | Notes |
-|-----------|------|--------|
-| Frontend | Vercel | Root directory: `client`, env: `REACT_APP_API_BASE` |
-| Backend | Render (or similar) | Root: `server`, env from `.env.example` |
+| Component | Settings from the repository root |
+| --- | --- |
+| React | Use `EduBeacon/client`, run `npm run build` and serve `build/`. Set `REACT_APP_API_BASE` to the intended API origin before building. |
+| Express | Use `EduBeacon/server`, run `npm start` and provide variables from the [server template](server/.env.example) through the host. |
 
-Repo includes `client/vercel.json` and `.github/workflows/ci.yml` (client build with `CI=true`).
+Set `NODE_ENV=production` and configure `ALLOWED_ORIGINS` for the actual frontend. After creating the first administrator, set `DISABLE_PUBLIC_ADMIN_REGISTER=true`. Keep JWT and Gemini keys on the server.
 
-## Getting API Keys
-
-### MongoDB Atlas
-1. Go to [MongoDB Atlas](https://www.mongodb.com/atlas)
-2. Create a free account
-3. Create a new cluster
-4. Get your connection string
-
-### Google Gemini API
-1. Go to [Google AI Studio](https://makersuite.google.com/app/apikey)
-2. Create a new API key
-3. Copy the key to your `.env` file
-
-## Features by Role
-
-### Admin
-- Create and manage users (mentors, students)
-- Generate unique invitation codes
-- View organization analytics
-- Manage departments
-- Monitor all user activity
-
-### Mentor
-- View student analytics and performance
-- Track attendance and engagement
-- Manage timetable and events
-- Monitor at-risk students
-- Access detailed reports
-
-### Student
-- Chat with AI counselor
-- View personal timetable
-- Access study resources
-- Submit assignments
-- Contact mentor
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Submit a pull request
-
-## Support
-
-For support, email support@edubeacon.com or create an issue in the repository.
+Check `GET /api/health`, sign in with a test account and verify the browser contacts the expected API. The [CI workflow](../.github/workflows/ci.yml) builds the client. Test API behaviour separately.
